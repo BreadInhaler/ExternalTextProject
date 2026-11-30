@@ -1,0 +1,11 @@
+{
+  "name": "English",
+  "entries": [
+    { "key": "menu.play", "value": "Play" },
+    { "key": "menu.quit", "value": "Quit" },
+    { "key": "test.tag", "value": "Hello [menu.play]!" },
+    { "key": "test.local", "value": "You dealt [damage] damage" },
+    { "key": "test.unknown", "value": "This stays [as is]" }
+  ]
+  
+}

@@ -1,0 +1,7 @@
+{
+  "name": "Japanese",
+  "entries": [
+    { "key": "menu.play", "value": "ching" },
+    { "key": "menu.quit", "value": "chong" }
+  ]
+}
