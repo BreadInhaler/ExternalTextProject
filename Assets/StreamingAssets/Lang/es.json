@@ -1,0 +1,50 @@
+{
+  "name": "Spanish",
+  "entries": [
+    { "key" : "_comment", "value": "use {speaker:name} to set the dialog speaker name"},
+    { "key" : "_comment", "value": "use [key] to insert a another string into the current one"},
+    { "key" : "_comment", "value": "use [damage] to insert the amount of damage recieved"},
+    { "key" : "_comment", "value": "use [player.gold] to insert the amount of gold owned"},
+
+
+
+    { "key": "menu.play", "value": "Jogar" },
+    { "key": "menu.quit", "value": "Sair" },
+
+
+
+    { "key": "test.tag", "value": "Ola [menu.play]!" },
+    { "key": "test.local", "value": "Deste [damage] dano" },
+    { "key": "test.unknown", "value": "Isto fica [como esta]" },
+
+
+
+    { "key": "batata", "value": "Bom dia estas a gostar do jogo?"},
+    { "key": "batata.cemilha", "value": "apanhaste [item.batata]s e 20 [item.cemilha]s"},
+
+
+
+    { "key": "char.smith.name", "value":"Ferreiro"},
+    { "key": "char.bro.name", "value":"bro"},
+
+
+
+    { "key": "dialog.vendor.smith.p1", "value": "{speaker:smith}{portrait:black_cat:neutral}Hola, como verga tu michis."},
+    { "key": "dialog.vendor.smith.p2", "value": "{speaker:smith}{portrait:black_cat:goofy}Si mama huevo digo."},
+    { "key": "dialog.vendor.smith.p3", "value": "{speaker:smith}{portrait:black_cat:chill}Glu Glu Glu"},
+    { "key": "dialog.vendor.smith.p4", "value": "{portrait:empty:empty} A menina com cancro nao tiene pais."},
+    { "key": "dialog.vendor.smith.p5", "value": "{speaker:bro}{portrait:white_cat:goofy} Nem braços."},
+    
+
+
+    { "key": "item.use", "value": "[item] foi usado"},
+    { "key": "item.heal.use", "value": "[item] curou por [amount] hp"},
+    { "key": "item.sword.name", "value": "espada"},
+    { "key": "item.sword.description", "value": "Uma lamina de ferro comum, não é das melhores mas compre o seu trabalho."},
+    { "key": "item.dagger.name", "value": "dagger"},
+    { "key": "item.dagger.description", "value": "Uma lamina pequeba para combate corpo a corpo, é leve e começa a mostrar a idade mas ainda faz um trabalho decente"},
+    { "key": "item.apple.name", "value": "maçã"},
+    { "key": "item.apple.description", "value": "Uma maçã vermelha, brilhante e doce recupera, [heal] hp"}
+  ]
+  
+}

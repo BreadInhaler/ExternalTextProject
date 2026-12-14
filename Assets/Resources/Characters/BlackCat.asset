@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bb5a8d3538b7d454f9bc49452bb10db1, type: 3}
+  m_Name: BlackCat
+  m_EditorClassIdentifier: Assembly-CSharp::CharacterData
+  id: black_cat
+  portraits:
+  - emotion: neutral
+    sprite: {fileID: -1310189091210031114, guid: 876ca1ffd6fe23f4ea285fd4e6acf53a, type: 3}
+  - emotion: chill
+    sprite: {fileID: -1220830307715946155, guid: 876ca1ffd6fe23f4ea285fd4e6acf53a, type: 3}
+  - emotion: goofy
+    sprite: {fileID: -8732837831017599001, guid: 876ca1ffd6fe23f4ea285fd4e6acf53a, type: 3}
+  - emotion: scared
+    sprite: {fileID: -2004739196331254096, guid: 876ca1ffd6fe23f4ea285fd4e6acf53a, type: 3}
+  - emotion: angry
+    sprite: {fileID: -5147836900996541319, guid: 876ca1ffd6fe23f4ea285fd4e6acf53a, type: 3}

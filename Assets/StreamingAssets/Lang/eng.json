@@ -1,11 +1,52 @@
 {
   "name": "English",
   "entries": [
+    { "key" : "_comment", "value": "use {speaker:name} to set the dialog speaker name"},
+    { "key" : "_comment", "value": "use {speaker:} to remove the dialog speaker"},
+    { "key" : "_comment", "value": "use {portrait:id:emotion} to set the portrait"},
+    { "key" : "_comment", "value": "use {portrait:empty:empty} to remove the portrait"},
+    { "key" : "_comment", "value": "use [key] to insert a another string into the current one"},
+    { "key" : "_comment", "value": "use [damage] to insert the amount of damage recieved"},
+
+
+
     { "key": "menu.play", "value": "Play" },
     { "key": "menu.quit", "value": "Quit" },
+
+
+
     { "key": "test.tag", "value": "Hello [menu.play]!" },
     { "key": "test.local", "value": "You dealt [damage] damage" },
-    { "key": "test.unknown", "value": "This stays [as is]" }
+    { "key": "test.unknown", "value": "This stays [as is]" },
+
+
+
+    { "key": "batata", "value": "Good morning are liking the game?"},
+    { "key": "batata.cemilha", "value": "you picked up [item.batata]s and 20 [item.cemilha]s"},
+
+
+
+    { "key": "char.smith.name", "value":"smith"},
+    { "key": "char.bro.name", "value":"bro"},
+
+
+
+    { "key": "dialog.vendor.smith.p1", "value": "{speaker:smith}{portrait:black_cat:neutral}Hello there stranger."},
+    { "key": "dialog.vendor.smith.p2", "value": "Havent seen you around these parts."},
+    { "key": "dialog.vendor.smith.p3", "value": "You new? like not from around here."},
+    { "key": "dialog.vendor.smith.p4", "value": "{speaker:}{portrait:empty:empty}Goodbye then."},
+    { "key": "dialog.vendor.smith.p5", "value": "{speaker:bro}{portrait:white_cat:goofy}Sup bro."},
+
+
+
+    { "key": "item.use", "value": "[item] was used"},
+    { "key": "item.heal.use", "value": "[item] healed for [amount] hp"},
+    { "key": "item.sword.name", "value": "sword"},
+    { "key": "item.sword.description", "value": "A blade made from ordinary iron, its not the best but it does its job."},
+    { "key": "item.dagger.name", "value": "dagger"},
+    { "key": "item.dagger.description", "value": "A small blade made for close corters combat, its light and its showing its age but still does what it was made to do"},
+    { "key": "item.apple.name", "value": "apple"},
+    { "key": "item.apple.description", "value": "A red apple, shiny and sweet recoveres, [heal] hp"}
   ]
   
 }
