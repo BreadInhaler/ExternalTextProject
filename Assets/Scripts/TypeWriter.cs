@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 
@@ -11,20 +13,29 @@ public class Typewriter : MonoBehaviour{
     private int total = 0;
     private float timer = 0; //time left to wait before the next character
 
+    public Action<int> OnStop;                  // NEW: called with the stop's number
+    private List<int> stops = new List<int>();  // NEW: character positions to stop at
+    private int nextStop = 0;                   // NEW
+
+
     public bool IsDone => shown >= total;
 
-    public void Begin(string text){
+    public void Begin(string text, List<int> stopPositions = null){
         target.text = text;
         target.ForceMeshUpdate(); //makes TMP count the characters now, not next frame
         total = target.textInfo.characterCount; //doesn't count tags like <b>
         shown = 0;
         timer = 0;
         target.maxVisibleCharacters = 0;
+        if(stopPositions != null) stops = stopPositions;
+        else stops = new List<int>();
+        nextStop = 0;
     }
 
     public void Skip(){
         shown = total;
         target.maxVisibleCharacters = total;
+        FireStops();
     }
 
     void Update(){
@@ -35,10 +46,17 @@ public class Typewriter : MonoBehaviour{
             timer += 1f / charsPerSecond + PauseAfter((int)shown - 1);
         }
         target.maxVisibleCharacters = (int)shown;
+        FireStops();
         /*
         shown += charsPerSecond * Time.deltaTime;
         target.maxVisibleCharacters = Mathf.Min((int)shown, total);
         */
+    }
+    private void FireStops(){
+        while(nextStop < stops.Count && (int)shown > stops[nextStop]){
+            if(OnStop != null) OnStop(nextStop);
+            nextStop++;
+        }
     }
     //extra wait after the character at this index
     private float PauseAfter(int index){

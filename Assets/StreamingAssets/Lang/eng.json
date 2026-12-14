@@ -33,7 +33,7 @@
 
     { "key": "dialog.vendor.smith.p1", "value": "{speaker:smith}{portrait:black_cat:neutral}Hello there stranger."},
     { "key": "dialog.vendor.smith.p2", "value": "Havent seen you around these parts."},
-    { "key": "dialog.vendor.smith.p3", "value": "You new? like not from around here."},
+    { "key": "dialog.vendor.smith.p3", "value": "{portrait:black_cat:angry}You new?{portrait:black_cat:goofy} like not from around here."},
     { "key": "dialog.vendor.smith.p4", "value": "{speaker:}{portrait:empty:empty}Goodbye then."},
     { "key": "dialog.vendor.smith.p5", "value": "{speaker:bro}{portrait:white_cat:goofy}Sup bro."},
 
