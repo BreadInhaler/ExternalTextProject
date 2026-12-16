@@ -1,4 +1,3 @@
-using Unity.VectorGraphics;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.InputSystem;
@@ -9,7 +8,7 @@ public class CustomButton : MonoBehaviour{
     public Color highlightedColor = Color.yellow;
     public UnityEvent onClick;
     private Camera target;
-    private bool isHighlighted;
+    private bool isSelected;
     private static int lastConsumedFrame = -1; // shared across ALL buttons
     [Header("Navigation")]
     public CustomButton up;
@@ -18,15 +17,21 @@ public class CustomButton : MonoBehaviour{
     public CustomButton right;
     void Awake(){
         sr = GetComponentInChildren<SpriteRenderer>();
-        SetHighlighted(false);
+        SetSelected(false);
+        /*
         foreach(GameObject root in gameObject.scene.GetRootGameObjects()) {
             Camera cam = root.GetComponent<Camera>();
             if(cam!=null) if(cam != Camera.main) target = cam;
         }
         if(target==null) target=Camera.main;
+        */
+        target=Camera.main;
     }
     void Update(){
         if (target == null) return;
+        HandleMouse();
+    }
+    private void HandleMouse(){
         if (Mouse.current == null || !Mouse.current.leftButton.wasPressedThisFrame) return;
         if (Time.frameCount == lastConsumedFrame) return; // someone else already handled this frame's click
 
@@ -39,14 +44,14 @@ public class CustomButton : MonoBehaviour{
             Click();
         }
     }
-    public void SetHighlighted(bool state){
-        isHighlighted = state;
+    public void SetSelected(bool state){
+        isSelected = state;
         print(sr.name + "exists");
         if (sr != null) sr.color = state ? highlightedColor : normalColor;
     }
 
     public void Click(){
-        //Debug.Log("Button clicked: " + gameObject.name);
+        Debug.Log("Button clicked: " + gameObject.name);
         onClick.Invoke();
     }
 }

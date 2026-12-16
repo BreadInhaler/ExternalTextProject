@@ -2,15 +2,13 @@ using TMPro;
 using UnityEngine;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
+using System;
 public static class DialogBoxController{
-    public static GameObject dialogBox;
-    public static GameObject nameBox;
-    public static TextMeshPro nameText;
-    public static TextMeshPro bodyText;
-    public static SpriteRenderer portrait;
-    public static GameObject portraitObj;
-    public static Typewriter typewriter;
-    public static Animator portraitAnimator; //assign it in your setup script
+    private static GameObject dialogBox;
+    private static TextMeshPro nameText;
+    private static SpriteRenderer portrait;
+    private static Typewriter typewriter;
+    private static Animator portraitAnimator; //assign it in your setup script
 
     private static List<string> lines;
     private static int index;
@@ -22,41 +20,90 @@ public static class DialogBoxController{
     private static List<int> stopPositions = new List<int>();
     private static List<string> stopChars = new List<string>();
     private static List<string> stopEmotions = new List<string>();
-    public static void Init(GameObject dialogObj,GameObject nameObj,GameObject portObj){
+
+    private static string currentBase;
+    private static List<string> options = new List<string>();
+    private static bool choosing = false;
+    private static int lastChoiceFrame = -1;
+
+    public static Action<List<string>> OnChoicesShown;
+    public static Action OnChoicesHidden;
+
+    private static bool paused;
+    private static List<string> lineEvents = new List<string>();
+
+    public static void Init(GameObject dialogObj){
         dialogBox = dialogObj;
-        nameBox = nameObj;
-        portraitObj=portObj;
         typewriter=dialogBox.GetComponent<Typewriter>();
         TextMeshPro[] texts = dialogBox.GetComponentsInChildren<TextMeshPro>();
-        bodyText=texts[0];
         nameText=texts[1];
-        portrait=portraitObj.GetComponentsInChildren<SpriteRenderer>()[1];
+        portrait=dialogBox.transform.gameObject.GetComponentsInChildren<SpriteRenderer>()[1];
         portraitAnimator=portrait.GetComponent<Animator>();
         portraitAnimator.speed=0.5f;
         typewriter.OnStop = ApplyStop;
     }
-    public static void StartDialogue(string baseKey, string speakerId = null){
+    private static void Play(string baseKey){ //example [menu.play] = Play
+        currentBase = baseKey;
+        lines = TextResolver.GetSequence(baseKey);
+        index = 0;
+        if(lines.Count == 0){           //no lines: maybe only choices, or it's just the end
+            if(!ShowChoices()) Close();
+            return;
+        }
+        ShowLine();
+    }
+    public static void StartDialogue(string baseKey){
         lines = TextResolver.GetSequence(baseKey);
         if(lines.Count == 0){ Debug.LogWarning("No dialogue for " + baseKey); return; }
-        currentSpeaker = speakerId ?? "";   //reset at the start of every sequence
+        currentSpeaker="";
         currentCharId = "empty";
         currentEmotion = "neutral";
-        index = 0;
+        Play(baseKey);
+    }
+
+    public static void Next(){
+        Debug.Log("Next called. choosing=" + choosing + " index=" + index + " lines=" + lines.Count);
+        if(choosing || Time.frameCount == lastChoiceFrame) return;
+        if(!typewriter.IsDone){ typewriter.Skip(); return; }
+        FireEvents();
+        if(paused) return;      //an event (like the shop) asked the dialogue to wait
+        Advance();
+        index++;
+        if(index >= lines.Count){
+            if(!ShowChoices()) Close();   //this is the line that has to be here
+            return;
+        }
         ShowLine();
     }
 
-    public static void Next(){ //call this on click
-        //Debug.Log("went to the next line");
-        if(typewriter.IsDone==false){
-            typewriter.Skip();
-            return;
+    private static void Close(){
+        choosing = false;
+        dialogBox.SetActive(false);
+    }
+
+    private static bool ShowChoices(){
+        options.Clear();
+        string raw;
+        int i = 1;
+        Debug.Log("looking for choices: " + currentBase + ".c1");
+        while(TextSystem.TryGet(currentBase + ".c" + i, out raw)){
+            options.Add(TextResolver.GetText(currentBase + ".c" + i)); //resolves [tags] too
+            i++;
         }
-        index++;
-        if(index >= lines.Count){ 
-            dialogBox.SetActive(false); 
-            return; 
-        }
-        ShowLine();
+        Debug.Log("choices found: " + options.Count);
+        if(options.Count == 0) return false;
+        choosing = true;
+        if(OnChoicesShown != null) OnChoicesShown(options);
+        return true;
+    }
+
+    //your buttons call this with their number (0, 1, 2...)
+    public static void Choose(int i){
+        if(!choosing) return;
+        choosing = false;
+        lastChoiceFrame = Time.frameCount;
+        if(OnChoicesHidden != null) OnChoicesHidden();
+        Play(currentBase + ".c" + (i + 1)); //the option's key is also its result's base key
     }
 
     private static void ShowLine(){
@@ -69,7 +116,9 @@ public static class DialogBoxController{
         }
 
         // portrait tags can now be anywhere in the line
-        stopPositions.Clear(); stopChars.Clear(); stopEmotions.Clear();
+        stopPositions.Clear(); 
+        stopChars.Clear(); 
+        stopEmotions.Clear();
         string clean = "";
         int last = 0;
         foreach(Match pm in Regex.Matches(raw, @"\{portrait:(\w+):(\w+)\}")){
@@ -88,9 +137,9 @@ public static class DialogBoxController{
         clean += raw.Substring(last);
 
         if(string.IsNullOrEmpty(currentSpeaker)){
-            nameBox.SetActive(false);
+            nameText.transform.parent.gameObject.SetActive(false);
         }else{
-            nameBox.SetActive(true);
+            nameText.transform.parent.gameObject.SetActive(true);
             nameText.text = currentSpeaker;
         }
 
@@ -101,19 +150,19 @@ public static class DialogBoxController{
     // the portrait block you already had, just moved out
     private static void DrawPortrait(){
         if(currentCharId == "empty"){
-            portraitObj.SetActive(false);
+            portrait.transform.parent.gameObject.SetActive(false);
             return;
         }
         CharacterData c = LookUpResources.GetCharacterDataById(currentCharId);
         if(c != null){
             Sprite s = c.GetPortrait(currentEmotion);
-            bool changed = !portraitObj.activeSelf || portrait.sprite != s;
-            portraitObj.SetActive(true);
+            bool changed = !portrait.transform.parent.gameObject.activeSelf || portrait.sprite != s;
+            portrait.transform.parent.gameObject.SetActive(true);
             portrait.sprite = s;
             if(changed) portraitAnimator.SetTrigger("Jump");
         }else{
             Debug.LogWarning("Unknown character id: " + currentCharId);
-            portraitObj.SetActive(false);
+            portrait.transform.parent.gameObject.SetActive(false);
         }
     }
 
@@ -123,4 +172,24 @@ public static class DialogBoxController{
         currentEmotion = stopEmotions[i];
         DrawPortrait();
     }
+    private static void FireEvents(){
+        List<string> toRun = new List<string>(lineEvents);
+        lineEvents.Clear();
+        for(int i = 0; i < toRun.Count; i++){
+            DialogEvent e = LookUpResources.GetDialogEventById(toRun[i]);
+            if(e != null) e.Execute();
+            else Debug.LogWarning("No dialogue event with id: " + toRun[i]);
+        }
+    }
+
+    private static void Advance(){
+        index++;
+        if(index >= lines.Count){
+            if(!ShowChoices()) Close();
+            return;
+        }
+        ShowLine();
+    }
+    public static void Pause(){ paused = true; }
+    public static void Resume(){ paused = false; Advance(); }
 }

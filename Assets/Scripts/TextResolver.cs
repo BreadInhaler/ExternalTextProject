@@ -5,23 +5,29 @@ using System.Text.RegularExpressions;
 public static class TextResolver{
     public static Func<string,string> DataResolver; //leave empty for now, used later for gold, items, etc.
 
-    public static string GetText(string key, params (string name, string value)[] locals){
+    public static string GetText(string key){
         string text;
         if(!TextSystem.TryGet(key, out text)) return "[missing: " + key + "]";
         Dictionary<string,string> l = null;
-        if(locals.Length > 0){
+        return Resolve(text, 0, l);
+    }
+    public static string GetTextWithParams(string key, params (string name, string value)[] locals){
+        string text;
+        if(!TextSystem.TryGet(key, out text)) return "[missing: " + key + "]";
+        Dictionary<string,string> l = null;
+        if(locals==null && locals.Length > 0){
             l = new Dictionary<string,string>();
             for(int i=0;i<locals.Length;i++) l[locals[i].name] = locals[i].value;
         }
         return Resolve(text, 0, l);
     }
 
-    public static List<string> GetSequence(string baseKey, params (string name, string value)[] locals){
+    public static List<string> GetSequence(string baseKey){
         List<string> lines = new List<string>();
         string raw;
         int i = 1;
         while(TextSystem.TryGet(baseKey + ".p" + i, out raw)){
-            lines.Add(GetText(baseKey + ".p" + i, locals));
+            lines.Add(GetText(baseKey + ".p" + i));
             i++;
         }
         return lines;

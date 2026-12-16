@@ -38,8 +38,23 @@
     { "key": "dialog.vendor.smith.p5", "value": "{speaker:bro}{portrait:white_cat:goofy}Sup bro."},
 
 
+    
+    { "key": "dialog.smith.p1", "value": "{speaker:smith}{portrait:black_cat:neutral}Wanna buy something?"},
+    { "key": "dialog.smith.c1", "value": "Show me your goods"},
+    { "key": "dialog.smith.c1.p1", "value": "Take a look"},
+    { "key": "dialog.smith.c2", "value": "What do you do around here?"},
+    { "key": "dialog.smith.c2.p1", "value": "Nothing much"},
+    { "key": "dialog.smith.c2.p2", "value": "{portrait:black_cat:goofy}What about you? what are you doing here?"},
+    { "key": "dialog.smith.c2.c1", "value": "Just passing thru"},
+    { "key": "dialog.smith.c2.c1.p1", "value": "Alright then"},
+    { "key": "dialog.smith.c2.c2", "value": "Came for the free stuff"},
+    { "key": "dialog.smith.c2.c2.p1", "value": "Alright then bucko"},
+    
+
+
 
     { "key": "item.use", "value": "[item] was used"},
+    { "key": "item.give", "value": "[amount] [item]s was given"},
     { "key": "item.heal.use", "value": "[item] healed for [amount] hp"},
     { "key": "item.sword.name", "value": "sword"},
     { "key": "item.sword.description", "value": "A blade made from ordinary iron, its not the best but it does its job."},
