@@ -12,5 +12,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 777c8a59106eb674ea6567467c804ff4, type: 3}
   m_Name: ShopOpenEvent
   m_EditorClassIdentifier: Assembly-CSharp::ShopOpenEvent
-  id: smith_shop_open
-  menuPrefab: {fileID: 0}
+  id: smith_shop

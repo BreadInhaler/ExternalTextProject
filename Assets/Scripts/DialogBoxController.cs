@@ -62,11 +62,10 @@ public static class DialogBoxController{
     }
 
     public static void Next(){
-        Debug.Log("Next called. choosing=" + choosing + " index=" + index + " lines=" + lines.Count);
-        if(choosing || Time.frameCount == lastChoiceFrame) return;
+        if(choosing || paused || Time.frameCount == lastChoiceFrame) return;
         if(!typewriter.IsDone){ typewriter.Skip(); return; }
-        FireEvents();
-        if(paused) return;      //an event (like the shop) asked the dialogue to wait
+        FireEvents();            //events run once the player has read the line
+        if(paused) return;       //an event (like a shop) asked to hold the dialogue
         Advance();
         index++;
         if(index >= lines.Count){
@@ -85,12 +84,12 @@ public static class DialogBoxController{
         options.Clear();
         string raw;
         int i = 1;
-        Debug.Log("looking for choices: " + currentBase + ".c1");
+        //Debug.Log("looking for choices: " + currentBase + ".c1");
         while(TextSystem.TryGet(currentBase + ".c" + i, out raw)){
             options.Add(TextResolver.GetText(currentBase + ".c" + i)); //resolves [tags] too
             i++;
         }
-        Debug.Log("choices found: " + options.Count);
+        //Debug.Log("choices found: " + options.Count);
         if(options.Count == 0) return false;
         choosing = true;
         if(OnChoicesShown != null) OnChoicesShown(options);
@@ -119,6 +118,15 @@ public static class DialogBoxController{
         stopPositions.Clear(); 
         stopChars.Clear(); 
         stopEmotions.Clear();
+        lineEvents.Clear();
+        foreach(Match em in Regex.Matches(raw, @"\{event:(\w+)\}")) lineEvents.Add(em.Groups[1].Value);
+        raw = Regex.Replace(raw, @"\{event:\w+\}", "");
+        if(string.IsNullOrEmpty(currentSpeaker)){
+            nameText.transform.parent.gameObject.SetActive(false);
+        }else{
+            nameText.transform.parent.gameObject.SetActive(true);
+            nameText.text = currentSpeaker;
+        }
         string clean = "";
         int last = 0;
         foreach(Match pm in Regex.Matches(raw, @"\{portrait:(\w+):(\w+)\}")){
@@ -135,13 +143,6 @@ public static class DialogBoxController{
             last = pm.Index + pm.Length;
         }
         clean += raw.Substring(last);
-
-        if(string.IsNullOrEmpty(currentSpeaker)){
-            nameText.transform.parent.gameObject.SetActive(false);
-        }else{
-            nameText.transform.parent.gameObject.SetActive(true);
-            nameText.text = currentSpeaker;
-        }
 
         DrawPortrait();
         typewriter.Begin(clean, stopPositions);
@@ -173,12 +174,11 @@ public static class DialogBoxController{
         DrawPortrait();
     }
     private static void FireEvents(){
-        List<string> toRun = new List<string>(lineEvents);
+        List<string> toRun = new List<string>(lineEvents); //copy, in case an event starts a new dialogue
         lineEvents.Clear();
         for(int i = 0; i < toRun.Count; i++){
-            DialogEvent e = LookUpResources.GetDialogEventById(toRun[i]);
-            if(e != null) e.Execute();
-            else Debug.LogWarning("No dialogue event with id: " + toRun[i]);
+            DialogEvent d = LookUpResources.GetDialogEventById(toRun[i]); 
+            if(d!=null) d.Execute();
         }
     }
 

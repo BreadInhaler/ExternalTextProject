@@ -9,6 +9,6 @@ public class MenuItem : MonoBehaviour{
     void Awake(){
         // Subscribe to the button's UnityEvent from code,
         // so nothing has to be dragged into the inspector.
-        GetComponent<CustomButton>().onClick.AddListener(() => MenuRouter.Do(actionId));
+        if(!string.IsNullOrEmpty(actionId)) GetComponent<CustomButton>().onClick.AddListener(() => MenuRouter.Do(actionId));
     }
 }

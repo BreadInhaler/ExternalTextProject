@@ -1,4 +1,7 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
+using NUnit.Framework.Constraints;
 using UnityEngine;
 
 // Put this on the root GameObject of one menu page.
@@ -14,14 +17,19 @@ public class MenuScreen : MonoBehaviour{
     public void Open(string arg){
         gameObject.SetActive(true);   // runs Awake/OnEnable first if needed
         Opened?.Invoke(arg);
+        ButtonNavigator.instance.Activate(GetComponentInChildren<CustomButton>());
+        print(GetComponentInChildren<CustomButton>());
     }
     public void Show(){
         gameObject.SetActive(true);
         // If your navigation script has a "select this button" method,
         // call it here to focus the first button of this screen.
+        ButtonNavigator.instance.Activate(GetComponentInChildren<CustomButton>());
+        print(GetComponentInChildren<CustomButton>());
     }
 
     public void Hide(){
+        Debug.Log("Hiding " + screenName + "\n" + System.Environment.StackTrace);
         gameObject.SetActive(false);
     }
 }

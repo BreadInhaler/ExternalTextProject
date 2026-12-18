@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 public class ButtonNavigator : MonoBehaviour{
+    public static ButtonNavigator instance;
     public CustomButton defaultButton;   //where the selection starts
     public bool activeOnStart = false;   //tick this for a normal menu that is always on
 
@@ -9,7 +10,15 @@ public class ButtonNavigator : MonoBehaviour{
     private bool active;
     private int activatedFrame = -1;
 
+    private InputAction navigateAction;
+    private InputAction submitAction;
+
     void Start(){
+        instance=this;
+        navigateAction = InputSystem.actions.FindAction("Navigate");
+        navigateAction.Enable();
+        submitAction = InputSystem.actions.FindAction("Submit");
+        submitAction.Enable();
         if(activeOnStart) Activate();
     }
 
@@ -39,13 +48,14 @@ public class ButtonNavigator : MonoBehaviour{
     void Update(){
         if(!active || selected == null || Keyboard.current == null) return;
         if(Time.frameCount == activatedFrame) return;
-
-        Keyboard k = Keyboard.current;
-        if(k.upArrowKey.wasPressedThisFrame    || k.wKey.wasPressedThisFrame) Move(0);
-        if(k.downArrowKey.wasPressedThisFrame  || k.sKey.wasPressedThisFrame) Move(1);
-        if(k.leftArrowKey.wasPressedThisFrame  || k.aKey.wasPressedThisFrame) Move(2);
-        if(k.rightArrowKey.wasPressedThisFrame || k.dKey.wasPressedThisFrame) Move(3);
-        if(k.enterKey.wasPressedThisFrame      || k.spaceKey.wasPressedThisFrame) selected.Click();
+        if(navigateAction.WasPressedThisFrame()){
+            Vector2 input = navigateAction.ReadValue<Vector2>();
+            if(input.y>0) Move(0);
+            if(input.y<0) Move(1);
+            if(input.x<0) Move(2);
+            if(input.x>0) Move(3);
+        }
+        if(submitAction.WasPressedThisFrame()) selected.Click();
     }
 
     //dir: 0 up, 1 down, 2 left, 3 right. Skips buttons that are hidden

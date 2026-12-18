@@ -1,0 +1,8 @@
+{
+    "inventorySlots":[
+        {
+            "id": "apple",
+            "quantity": 1
+        }
+    ]
+}

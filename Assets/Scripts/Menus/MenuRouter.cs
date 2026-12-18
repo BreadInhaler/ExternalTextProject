@@ -6,12 +6,12 @@ using UnityEngine;
 public class MenuRouter : MonoBehaviour{
     // "Main" in your main menu scene. Leave EMPTY in the game scene
     // so no menu is shown until something opens one.
-    public string startScreen = "Main";
+    public string startScreen = "";
 
-    static MenuRouter instance;
+    public static MenuRouter instance;
     static readonly Dictionary<string, Action> handlers = new Dictionary<string, Action>();
 
-    readonly Dictionary<string, MenuScreen> screens = new Dictionary<string, MenuScreen>();
+    public Dictionary<string, MenuScreen> screens = new Dictionary<string, MenuScreen>();
     readonly Stack<MenuScreen> stack = new Stack<MenuScreen>();
 
     public static bool IsOpen => instance != null && instance.stack.Count > 0;
@@ -21,22 +21,33 @@ public class MenuRouter : MonoBehaviour{
 
     void Awake(){
         instance = this;
+        stack.Clear();
 
-        foreach (var s in FindObjectsByType<MenuScreen>(FindObjectsInactive.Include, FindObjectsSortMode.None)){
+        foreach (var s in FindObjectsByType<MenuScreen>(FindObjectsInactive.Include)){
             screens[s.screenName] = s;
             s.Hide();
         }
-
         if (!string.IsNullOrEmpty(startScreen)) Push(startScreen, null);
     }
 
     // ---- Called by MenuItem and by input scripts ----
     public static void Do(string id){
-        if (id == "back")                 instance.Pop();
-        else if (id == "close")           instance.CloseAll();
-        else if (id.StartsWith("goto:"))  instance.Push(id.Substring(5), null);
+        if (id == "back") instance.Pop();
+        else if (id == "close") instance.CloseAll();
+        else if (id.StartsWith("goto:")) instance.Push(id.Substring(5), null);
         else if (handlers.TryGetValue(id, out var handler)) handler();
-        else Debug.LogWarning($"Menu action '{id}' has no handler.");
+        else Debug.LogWarning($"Menu action "+id+" has no handler.");
+    }
+    public static void DoAndInit<T>(string id, T data){
+        
+        if (id == "back") instance.Pop();
+        else if (id == "close") instance.CloseAll();
+        else if (id.StartsWith("goto:")){
+            var parts = id.Substring(5).Split(new[]{':'}, 2);
+            instance.Push(parts[0], parts.Length > 1 ? parts[1] : null);
+        }
+        else if (handlers.TryGetValue(id, out var handler)) handler();
+        else Debug.LogWarning($"Menu action "+id+" has no handler.");
     }
 
     // ---- Called by your own game code ----
@@ -47,6 +58,7 @@ public class MenuRouter : MonoBehaviour{
     // Use this when the screen needs data, e.g. which shop to load.
     public static void Open(string screenName, string arg = null){
         instance.Push(screenName, arg);
+
     }
 
     void Push(string screenName, string arg){
@@ -79,4 +91,7 @@ public class MenuRouter : MonoBehaviour{
         while (stack.Count > 0) stack.Pop().Hide();
         OpenChanged?.Invoke(false);
     }
+}
+public interface IMenuInit{
+    void Init(string id);
 }

@@ -3,7 +3,6 @@ using TMPro;
 using UnityEngine;
 
 public class ChoiceMenu : MonoBehaviour{
-    public ButtonNavigator navigator;
     public CustomButton prefab;
     public Transform container;                    //an empty child of the dialogue box, where the first button goes
     public Vector2 step = new Vector2(0, -1.2f);   //offset between buttons: (0,-1.2) = vertical stack, (2,0) = row
@@ -37,11 +36,11 @@ public class ChoiceMenu : MonoBehaviour{
             else          { spawned[i].up = prev;   spawned[i].down = next; }
         }
 
-        navigator.Activate(spawned[0]);
+        ButtonNavigator.instance.Activate(spawned[0]);
     }
 
     void Hide(){
-        navigator.Deactivate();
+        ButtonNavigator.instance.Deactivate();
         Clear();
     }
 

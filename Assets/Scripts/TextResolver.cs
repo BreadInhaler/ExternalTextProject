@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text.RegularExpressions;
+using UnityEngine;
 
 public static class TextResolver{
     public static Func<string,string> DataResolver; //leave empty for now, used later for gold, items, etc.
@@ -12,12 +14,17 @@ public static class TextResolver{
         return Resolve(text, 0, l);
     }
     public static string GetTextWithParams(string key, params (string name, string value)[] locals){
+        //Debug.Log("param: "+locals[0].name+" is now -> "+locals[0].value);
+        Debug.Log("paramsSize: "+locals.Count());
         string text;
         if(!TextSystem.TryGet(key, out text)) return "[missing: " + key + "]";
         Dictionary<string,string> l = null;
-        if(locals==null && locals.Length > 0){
-            l = new Dictionary<string,string>();
-            for(int i=0;i<locals.Length;i++) l[locals[i].name] = locals[i].value;
+        l = new Dictionary<string,string>();
+        if(locals!=null && locals.Length > 0){
+            for(int i=0;i<locals.Length;i++){
+                Debug.Log("param: "+locals[i].name+" is now -> "+locals[i].value);
+                l[locals[i].name] = locals[i].value;
+            } 
         }
         return Resolve(text, 0, l);
     }

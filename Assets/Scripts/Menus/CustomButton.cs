@@ -46,7 +46,7 @@ public class CustomButton : MonoBehaviour{
     }
     public void SetSelected(bool state){
         isSelected = state;
-        print(sr.name + "exists");
+        //print(sr.name + "exists");
         if (sr != null) sr.color = state ? highlightedColor : normalColor;
     }
 

@@ -4,7 +4,7 @@ using UnityEngine;
 public class ShopOpenEvent : DialogEvent{
     public override void Execute(){
         DialogBoxController.Pause();
-        MenuRouter.Do("goto:shop");
+        MenuRouter.Open("shop",id);
         Debug.Log("opened the shop");
     }
 }
