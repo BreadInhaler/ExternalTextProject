@@ -25,6 +25,7 @@ public class ButtonNavigator : MonoBehaviour{
     public void Activate(CustomButton start = null){
         handler.menuInputs=true;
         handler.SwitchInputs();
+        Debug.Log("started with "+start.GetComponent<MenuItem>().name);
         CustomButton first = start != null ? start : defaultButton;
         if(first == null){ Debug.LogWarning("ButtonNavigator: no button to start on"); return; }
         active = true;
@@ -45,6 +46,7 @@ public class ButtonNavigator : MonoBehaviour{
 
     public void Select(CustomButton b){
         if(b == null) return;
+        Debug.Log("Select " + b.name + "\n" + System.Environment.StackTrace);
         if(selected != null) selected.SetSelected(false);
         selected = b;
         selected.SetSelected(true);
@@ -69,7 +71,7 @@ public class ButtonNavigator : MonoBehaviour{
         for(int i = 0; i < 10; i++){ //limit, so a loop of hidden buttons can't freeze the game
             next = Neighbor(next, dir);
             if(next == null) return;
-            if(next.gameObject.activeInHierarchy){ Select(next); return; }
+            if(next.gameObject){ Select(next); return; }
         }
     }
 

@@ -16,7 +16,7 @@ public class ShopHandler : MonoBehaviour , IMenuInit{
     private InventoryData inventoryData;
     public GameObject itemButton;
     public byte maxButtons;
-    [SerializeField]private byte buyAmount=1; 
+    [SerializeField]private int buyAmount=1; 
     [SerializeField]private Item selectedItem;
     [SerializeField]private bool buying;
     public Player player;
@@ -96,14 +96,21 @@ public class ShopHandler : MonoBehaviour , IMenuInit{
         Vector2 input = InputHandler.instance.navigateAction.ReadValue<Vector2>();
         if(InputHandler.instance.navigateAction.WasPressedThisFrame()){
             if(buying){
-                int finalAmount=selectedItem.cost*buyAmount+1;
-                if(input.y<0) buyAmount--;
+                int finalAmount=selectedItem.cost*(buyAmount+1);
+                if(input.y<0){//down
+                    if(buyAmount<=1) buyAmount=player.wallet.GetAmount()/selectedItem.cost;
+                    else buyAmount--;
+                } 
                 else if(input.y>0 && player.wallet.HasEnough(finalAmount)) buyAmount++;
             }else{
-                if(input.y<0 && buyAmount>0) buyAmount--;
+                if(input.y<0){//down
+                    if(buyAmount>0) buyAmount=player.inventory.GetItemQuantity(selectedItem);
+                    else buyAmount--;
+                } 
                 else if(input.y>0 && player.inventory.GetItemQuantity(selectedItem) >buyAmount) buyAmount++;
             }
             RefreshTransactionText();
+
         }
     }
     private void RefreshTransactionText(){

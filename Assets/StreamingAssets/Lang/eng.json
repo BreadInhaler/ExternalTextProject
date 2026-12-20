@@ -44,6 +44,7 @@
     { "key": "dialog.smith.c1.p1", "value": "Take a look {event:smith_shop}"},
     { "key": "dialog.smith.c1.p2", "value": "Thanks for the buisness."},
     { "key": "dialog.smith.c1.p3", "value": "Safe Travels."},
+    { "key": "dialog.smith.c1.p3", "value": "Safe Travels."},
     { "key": "dialog.smith.c2", "value": "What do you do around here?"},
     { "key": "dialog.smith.c2.p1", "value": "Nothing much"},
     { "key": "dialog.smith.c2.p2", "value": "{portrait:black_cat:goofy}What about you? what are you doing here?"},

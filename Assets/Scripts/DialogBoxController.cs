@@ -65,6 +65,7 @@ public static class DialogBoxController{
     public static void Next(){
         //Debug.Log("choosing: "+choosing);
         //Debug.Log("paused: "+paused);
+        Debug.Log(lines.Count+"lines");
         if(choosing || paused || Time.frameCount == lastChoiceFrame) return;
         if(!typewriter.IsDone){ typewriter.Skip(); return; }
         FireEvents();            //events run once the player has read the line
