@@ -11,4 +11,7 @@ public class MenuItem : MonoBehaviour{
         // so nothing has to be dragged into the inspector.
         if(!string.IsNullOrEmpty(actionId)) GetComponent<CustomButton>().onClick.AddListener(() => MenuRouter.Do(actionId));
     }
+    public void ForceSubscribe(){
+        if(!string.IsNullOrEmpty(actionId)) GetComponent<CustomButton>().onClick.AddListener(() => MenuRouter.Do(actionId));
+    }
 }

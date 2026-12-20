@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 7942748055158161606}
   - component: {fileID: 1660987490972144887}
   - component: {fileID: 7201385677770571252}
-  - component: {fileID: 2309039028481924726}
+  - component: {fileID: 5710502508457499717}
   m_Layer: 0
   m_Name: ShopItemButton
   m_TagString: Untagged
@@ -107,7 +107,7 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 8, y: 0.6}
   m_EdgeRadius: 0
---- !u!114 &2309039028481924726
+--- !u!114 &5710502508457499717
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}

@@ -1,7 +1,11 @@
+using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using TMPro;
 using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.UI;
 
 [RequireComponent(typeof(MenuScreen))]
 public class ShopHandler : MonoBehaviour , IMenuInit{
@@ -12,11 +16,12 @@ public class ShopHandler : MonoBehaviour , IMenuInit{
     private InventoryData inventoryData;
     public GameObject itemButton;
     public byte maxButtons;
-    private byte buyAmount=0; 
+    [SerializeField]private byte buyAmount=1; 
+    [SerializeField]private Item selectedItem;
+    [SerializeField]private bool buying;
+    public Player player;
     void Awake(){
         gameObject.GetComponent<MenuScreen>().Opened += Init;
-        MenuRouter.On("buy_list",  () => OpenList(inventory));
-        //MenuRouter.On("sell_list", () => OpenList(playerInventory));
     }
     void OnDestroy(){
         gameObject.GetComponent<MenuScreen>().Opened -= Init;
@@ -24,29 +29,40 @@ public class ShopHandler : MonoBehaviour , IMenuInit{
     public void Init(string id){
         inventoryData = LoadVendor(id);
         inventory=ConvertInventoryDataToInventory(inventoryData);
-    }
-    private void OpenList(Inventory inventory){
-        FillItemList(inventory);
-        MenuRouter.Open("item_list");   // pushes the sub menu on the stack
+        MenuRouter.On("transaction_cancel",  () => CancelTransaction());
+        MenuRouter.On("buy_list",  () => OpenList(inventory,true));
+        MenuRouter.On("sell_list",  () => OpenList(player.inventory,false));
+        InputHandler.instance.navigateAction.Enable();
+        RefreshPlayerGold();
     }
     private void FillItemList(Inventory inventory){
-        MenuScreen ms=MenuRouter.instance.screens["item_list"];
+        MenuScreen mainScreen=MenuRouter.instance.screens["shop"];
+        MenuScreen itemListScreen=MenuRouter.instance.screens["item_list"];
         CustomButton previous = null;
-        CustomButton[] buttons = ms.GetComponentsInChildren<CustomButton>();
+        CustomButton[] mainButtons = mainScreen.GetComponentsInChildren<CustomButton>();
+        CustomButton[] itemButtons = itemListScreen.GetComponentsInChildren<CustomButton>();
+        //Debug.Log(mainButtons.Length+" amount of buttons in "+mainScreen.gameObject.name);
 
-        for(int i=buttons.Length-1;i>=0;i--) DestroyImmediate(buttons[i].gameObject);
+        for(int i=itemButtons.Length-1;i>=0;i--) DestroyImmediate(itemButtons[i].gameObject);
 
         for (byte i = 0; i < maxButtons && i < inventory.GetAllItems().Count; i++){
-            GameObject obj = Instantiate(itemButton, ms.transform);
+            GameObject obj = Instantiate(itemButton, itemListScreen.transform);
             CustomButton current = obj.GetComponent<CustomButton>(); 
             TextMeshPro[] texts = current.GetComponentsInChildren<TextMeshPro>();
             Item currentItem = inventory.GetItemInInventory(i);
             texts[0].text = currentItem.gameName;
             texts[1].text = currentItem.smallDescription;
             texts[2].text = currentItem.cost.ToString()+" G";
+            string action= buying?"buy_":"sell_";
+            current.GetComponent<MenuItem>().actionId=action+currentItem.id;
+            MenuRouter.On(action+currentItem.id,()=>SelectItem(currentItem));
+            current.GetComponent<MenuItem>().ForceSubscribe();
+            print("subscribed "+action+currentItem.id);
+            int button = buying?1:2;
             if(i==0){
-                current.up=gameObject.GetComponentsInChildren<CustomButton>()[1];
-                GetComponentsInChildren<CustomButton>()[1].down=current;
+                current.up=mainButtons[button];
+                mainButtons[1].down=current;
+                mainButtons[2].down=current;
             }
             if (previous != null){
                 current.up = previous;
@@ -54,11 +70,81 @@ public class ShopHandler : MonoBehaviour , IMenuInit{
             }
             previous = current;
         }
-        ms.ResetNav();
+        itemButtons = itemListScreen.GetComponentsInChildren<CustomButton>();
+        if(itemButtons.Length==0){
+            CancelTransaction();
+            mainScreen.ResetNav();
+        }else itemListScreen.ResetNav();
     }
-    public void BuyItem(Item item, byte quantity){
-        Debug.Log("bought "+quantity+" "+item.gameName+"'s");
+    void Update(){
+        HandleTransaction();
     }
+    //-----------------------------------Transaction Handling & Button Mapping ----------------------------------
+    private void OpenList(Inventory inventory,bool isBuying=true){
+        buying=isBuying;
+        FillItemList(inventory);
+        if(MenuRouter.instance.screens["item_list"].isOpen) MenuRouter.Do("back");
+        MenuRouter.Open("item_list");   // pushes the sub menu on the stack
+    }
+    private void RefreshPlayerGold(){
+        GetComponent<MenuScreen>().SetText("player_gold",player.wallet.GetAmount().ToString()+" G");
+    }
+    private void HandleTransaction(){
+        if(selectedItem==null) return;
+        Action action = buying?()=>BuyItem():()=>SellItem();
+        MenuRouter.On("transaction_confirm", action);
+        Vector2 input = InputHandler.instance.navigateAction.ReadValue<Vector2>();
+        if(InputHandler.instance.navigateAction.WasPressedThisFrame()){
+            if(buying){
+                int finalAmount=selectedItem.cost*buyAmount+1;
+                if(input.y<0) buyAmount--;
+                else if(input.y>0 && player.wallet.HasEnough(finalAmount)) buyAmount++;
+            }else{
+                if(input.y<0 && buyAmount>0) buyAmount--;
+                else if(input.y>0 && player.inventory.GetItemQuantity(selectedItem) >buyAmount) buyAmount++;
+            }
+            RefreshTransactionText();
+        }
+    }
+    private void RefreshTransactionText(){
+        int finalAmount = selectedItem.cost*buyAmount;
+        string finalText = selectedItem.cost.ToString()+" G x "+buyAmount+" = "+finalAmount;
+        MenuScreen ms=MenuRouter.instance.screens["transaction"];
+        ms.SetText("transaction_text",finalText);
+        ms.SetText("transaction_item",selectedItem.gameName);
+        RefreshPlayerGold();
+    }
+    private void BuyItem(){
+        int finalAmount = selectedItem.cost*buyAmount;
+        Debug.Log("bought "+buyAmount+" "+selectedItem.gameName+"s");
+        if(player.wallet.HasEnough(finalAmount)){
+            player.inventory.AddItem(selectedItem,buyAmount);
+            player.wallet.RemoveAmount(finalAmount);
+        }else print("Not enough money");
+        RefreshPlayerGold();
+        CancelTransaction();
+    }
+    private void SellItem(){
+        int finalAmount = selectedItem.cost*buyAmount;
+        Debug.Log("bought "+buyAmount+" "+selectedItem.gameName+"s");
+        player.inventory.RemoveItem(selectedItem,buyAmount);
+        player.wallet.AddAmount(finalAmount);
+        RefreshPlayerGold();
+        CancelTransaction();
+        FillItemList(player.inventory);
+    }
+    private void SelectItem(Item item){
+        selectedItem=item;
+        buyAmount=1;
+        MenuRouter.Do("goto:transaction");
+        RefreshTransactionText();
+    }
+    private void CancelTransaction(){
+        selectedItem=null;
+        buyAmount=1;
+        MenuRouter.Do("back");
+    }
+    //-----------------------------------Inventory Loading ----------------------------------
     private Inventory ConvertInventoryDataToInventory(InventoryData data){
         Inventory inv = new Inventory();
         for(int i=0;i<data.inventorySlots.Count;i++){

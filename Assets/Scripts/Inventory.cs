@@ -15,7 +15,7 @@ public class Inventory{
         inventorySlots[pos].item.Use();
         inventorySlots[pos].quantity--;
         if(CheckQuantity(inventorySlots[pos])) {
-            RemoveItem(item);
+            RemoveItem(item,1);
             return true;
         }
         return false;
@@ -24,7 +24,7 @@ public class Inventory{
         inventorySlots[pos].item.Use();
         inventorySlots[pos].quantity--;
         if(CheckQuantity(inventorySlots[pos])){
-            RemoveItem(inventorySlots[pos].item);
+            RemoveItem(inventorySlots[pos].item,1);
             return true;
         } 
         return false;
@@ -37,8 +37,12 @@ public class Inventory{
         if(HasItemInInventory(slot.item)) inventorySlots[GetItemPosition(slot.item)].quantity+=slot.quantity;
         else inventorySlots.Add(new InventorySlot{ item=slot.item , quantity=slot.quantity});
     }
-    public void RemoveItem(Item item){
+    public void RemoveItemFromInventory(Item item){
         if(HasItemInInventory(item)) inventorySlots.RemoveAt(GetItemPosition(item));
+    }
+    public void RemoveItem(Item item,int quantity){
+        if(HasItemInInventory(item)) inventorySlots[GetItemPosition(item)].quantity-=quantity;
+        if(inventorySlots[GetItemPosition(item)].quantity<=0) RemoveItemFromInventory(item);
     }
     public Item GetItemInInventory(Item item){
         for(int i=0;i<inventorySlots.Count;i++){
@@ -62,6 +66,9 @@ public class Inventory{
     public bool CheckQuantity(InventorySlot slot){
         if(slot.quantity==0) return true;
         else return false;
+    }
+    public int GetItemQuantity(Item item){
+        return inventorySlots[GetItemPosition(item)].quantity;
     }
     public List<InventorySlot> GetAllItems(){
         return inventorySlots;

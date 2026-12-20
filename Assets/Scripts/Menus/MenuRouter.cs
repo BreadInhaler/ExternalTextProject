@@ -7,7 +7,6 @@ public class MenuRouter : MonoBehaviour{
     // "Main" in your main menu scene. Leave EMPTY in the game scene
     // so no menu is shown until something opens one.
     public string startScreen = "";
-
     public static MenuRouter instance;
     static readonly Dictionary<string, Action> handlers = new Dictionary<string, Action>();
 
@@ -38,6 +37,8 @@ public class MenuRouter : MonoBehaviour{
     }
 
     void OnDestroy(){
+        handlers.Clear();
+        OpenChanged = null;
         if (instance == this) instance = null;
     }
 
@@ -46,11 +47,16 @@ public class MenuRouter : MonoBehaviour{
         if (id == "back") instance.Pop();
         else if (id == "close") instance.CloseAll();
         else if (id.StartsWith("goto:")) instance.Push(id.Substring(5), null);
-        else if (handlers.TryGetValue(id, out var handler)) handler();
+        else if (handlers.TryGetValue(id, out var handler)){
+            Debug.Log("fired handler with id "+id);
+            handler();
+        } 
         else Debug.LogWarning($"Menu action "+id+" has no handler.");
     }
     // ---- Called by your own game code ----
     public static void On(string id, Action handler){
+        //print("arrived in On() with id "+id);
+        if(handlers.ContainsKey(id)) if(handlers[id]==handler) return;
         handlers[id] = handler;
     }
 
@@ -85,7 +91,10 @@ public class MenuRouter : MonoBehaviour{
         if (isFirst && !string.IsNullOrEmpty(startScreen)) return;
 
         stack.Pop().Hide();
-        if (stack.Count > 0) stack.Peek().Show();
+        if (stack.Count > 0){
+            stack.Peek().Show();
+            stack.Peek().ResetNav();
+        } 
         else{
             OpenChanged?.Invoke(false);
             DialogBoxController.Resume();

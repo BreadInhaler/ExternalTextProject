@@ -63,8 +63,8 @@ public static class DialogBoxController{
     }
 
     public static void Next(){
-        Debug.Log("choosing: "+choosing);
-        Debug.Log("paused: "+paused);
+        //Debug.Log("choosing: "+choosing);
+        //Debug.Log("paused: "+paused);
         if(choosing || paused || Time.frameCount == lastChoiceFrame) return;
         if(!typewriter.IsDone){ typewriter.Skip(); return; }
         FireEvents();            //events run once the player has read the line
@@ -81,6 +81,8 @@ public static class DialogBoxController{
     private static void Close(){
         choosing = false;
         dialogBox.SetActive(false);
+        InputHandler.instance.menuInputs=false;
+        InputHandler.instance.SwitchInputs();
     }
 
     private static bool ShowChoices(){
@@ -149,6 +151,8 @@ public static class DialogBoxController{
 
         DrawPortrait();
         typewriter.Begin(clean, stopPositions);
+        InputHandler.instance.menuInputs=true;
+        InputHandler.instance.SwitchInputs();
     }
 
     // the portrait block you already had, just moved out

@@ -3,14 +3,13 @@ using UnityEngine.InputSystem;
 
 public class TextTest : MonoBehaviour{
     public GameObject textBox;
-    private InputAction interactAction;
-    private InputAction submitAction;
+    private InputHandler handler;
     void Start(){
-        submitAction = InputSystem.actions.FindAction("Submit");
-        interactAction = InputSystem.actions.FindAction("Interact");
-        print(interactAction);
-        interactAction.Enable();
-        submitAction.Enable();
+        handler = InputHandler.instance;
+        handler.submitAction = InputSystem.actions.FindAction("Submit");
+        handler.interactAction = InputSystem.actions.FindAction("Interact");
+        handler.interactAction.Enable();
+        handler.submitAction.Enable();
         TextSystem.InitializeLanguage("eng");
         LookUpResources.Init();
         DialogBoxController.Init(textBox);
@@ -24,11 +23,6 @@ public class TextTest : MonoBehaviour{
         //Debug.Log(TextResolver.GetText("dialog.vendor.smith.p1"));
     }
     public void Update(){
-        if(submitAction.WasPressedThisFrame()) {
-            Debug.Log("submit was pressed");
-            DialogBoxController.Next();
-        }
-        if(interactAction.WasPressedThisFrame()) LookUpResources.GetItemById("apple").Use();
-        //if(!MenuRouter.IsOpen) 
+        if(!MenuRouter.IsOpen) if(handler.submitAction.WasPressedThisFrame()) DialogBoxController.Next();
     }
 }

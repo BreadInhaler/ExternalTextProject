@@ -10,21 +10,21 @@ public class ButtonNavigator : MonoBehaviour{
     private bool active;
     private int activatedFrame = -1;
 
-    private InputAction navigateAction;
-    private InputAction submitAction;
+    private InputHandler handler;
 
-    void Start(){
+    void Awake(){
         instance=this;
-        navigateAction = InputSystem.actions.FindAction("Navigate");
-        navigateAction.Enable();
-        submitAction = InputSystem.actions.FindAction("Submit");
-        submitAction.Enable();
+        handler = InputHandler.instance;
+        handler.navigateAction = InputSystem.actions.FindAction("Navigate");
+        handler.submitAction = InputSystem.actions.FindAction("Submit");
         if(activeOnStart) Activate();
         Deactivate();
     }
 
     //turns navigation on and selects a button (the given one, or the default)
     public void Activate(CustomButton start = null){
+        handler.menuInputs=true;
+        handler.SwitchInputs();
         CustomButton first = start != null ? start : defaultButton;
         if(first == null){ Debug.LogWarning("ButtonNavigator: no button to start on"); return; }
         active = true;
@@ -39,6 +39,8 @@ public class ButtonNavigator : MonoBehaviour{
         active = false;
         if(selected != null) selected.SetSelected(false);
         selected = null;
+        handler.menuInputs=false;
+        handler.SwitchInputs();
     }
 
     public void Select(CustomButton b){
@@ -51,14 +53,14 @@ public class ButtonNavigator : MonoBehaviour{
     void Update(){
         if(!active || selected == null || Keyboard.current == null) return;
         if(Time.frameCount == activatedFrame) return;
-        if(navigateAction.WasPressedThisFrame()){
-            Vector2 input = navigateAction.ReadValue<Vector2>();
+        if(handler.navigateAction.WasPressedThisFrame()){
+            Vector2 input = handler.navigateAction.ReadValue<Vector2>();
             if(input.y>0) Move(0);
             if(input.y<0) Move(1);
             if(input.x<0) Move(2);
             if(input.x>0) Move(3);
         }
-        if(submitAction.WasPressedThisFrame()) selected.Click();
+        if(handler.submitAction.WasPressedThisFrame()) selected.Click();
     }
 
     //dir: 0 up, 1 down, 2 left, 3 right. Skips buttons that are hidden
