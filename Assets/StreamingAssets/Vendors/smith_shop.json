@@ -3,6 +3,10 @@
         {
             "id": "apple",
             "quantity": 1
+        },
+        {
+            "id": "cola",
+            "quantity": 1
         }
     ]
 }

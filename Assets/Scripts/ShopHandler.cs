@@ -32,6 +32,9 @@ public class ShopHandler : MonoBehaviour , IMenuInit{
     private void FillItemList(Inventory inventory){
         MenuScreen ms=MenuRouter.instance.screens["item_list"];
         CustomButton previous = null;
+        CustomButton[] buttons = ms.GetComponentsInChildren<CustomButton>();
+
+        for(int i=buttons.Length-1;i>=0;i--) DestroyImmediate(buttons[i].gameObject);
 
         for (byte i = 0; i < maxButtons && i < inventory.GetAllItems().Count; i++){
             GameObject obj = Instantiate(itemButton, ms.transform);
@@ -40,7 +43,7 @@ public class ShopHandler : MonoBehaviour , IMenuInit{
             Item currentItem = inventory.GetItemInInventory(i);
             texts[0].text = currentItem.gameName;
             texts[1].text = currentItem.smallDescription;
-            texts[2].text = currentItem.cost.ToString();
+            texts[2].text = currentItem.cost.ToString()+" G";
             if(i==0){
                 current.up=gameObject.GetComponentsInChildren<CustomButton>()[1];
                 GetComponentsInChildren<CustomButton>()[1].down=current;
@@ -51,6 +54,7 @@ public class ShopHandler : MonoBehaviour , IMenuInit{
             }
             previous = current;
         }
+        ms.ResetNav();
     }
     public void BuyItem(Item item, byte quantity){
         Debug.Log("bought "+quantity+" "+item.gameName+"'s");
@@ -68,7 +72,7 @@ public class ShopHandler : MonoBehaviour , IMenuInit{
         if(File.Exists(vendorPath+vendor+".json")){
            string json = File.ReadAllText(vendorPath+vendor+".json");
            InventoryData data = JsonUtility.FromJson<InventoryData>(json);
-           Debug.Log("Vendor loaded from -> "+vendorPath+vendor+".json");
+           //Debug.Log("Vendor loaded from -> "+vendorPath+vendor+".json");
            return data;
         }else{
             Debug.LogWarning("Vendor file not found at: " + vendorPath+vendor+".json");

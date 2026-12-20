@@ -300,7 +300,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 456d25aff31752c498ddd3c1ebe4bcd4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ChoiceMenu
-  navigator: {fileID: 846447378}
   prefab: {fileID: 1660987490972144887, guid: 7c89ba45985f9d04a8e02726a6fad4a2, type: 3}
   container: {fileID: 397654514}
   step: {x: 0, y: -1.2}
@@ -509,7 +508,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 3377830548835980825, guid: 18661417008784441b1a1ae1e9fc5ef6, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 0}
   m_SourcePrefab: {fileID: 100100000, guid: 18661417008784441b1a1ae1e9fc5ef6, type: 3}
 --- !u!4 &285655668 stripped
 Transform:
@@ -548,6 +550,10 @@ PrefabInstance:
       propertyPath: m_Size.y
       value: 0.3
       objectReference: {fileID: 0}
+    - target: {fileID: 1660987490972144887, guid: a0c2e61b36ef54c4b85e1fbd8655853e, type: 3}
+      propertyPath: down
+      value: 
+      objectReference: {fileID: 2121570868}
     - target: {fileID: 2068123353266187031, guid: a0c2e61b36ef54c4b85e1fbd8655853e, type: 3}
       propertyPath: m_Name
       value: BackButton
@@ -641,7 +647,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 134883a32e1034143aa644a2b96d53cb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MenuItem
-  actionId: close
+  actionId: back
+--- !u!114 &318638932 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1660987490972144887, guid: a0c2e61b36ef54c4b85e1fbd8655853e, type: 3}
+  m_PrefabInstance: {fileID: 318638927}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 318638929}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 496b460d142d1174f90144385025845e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CustomButton
 --- !u!1 &372349311
 GameObject:
   m_ObjectHideFlags: 0
@@ -829,7 +846,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 3377830548835980825, guid: 18661417008784441b1a1ae1e9fc5ef6, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 0}
   m_SourcePrefab: {fileID: 100100000, guid: 18661417008784441b1a1ae1e9fc5ef6, type: 3}
 --- !u!4 &410711015 stripped
 Transform:
@@ -1637,6 +1657,18 @@ PrefabInstance:
       propertyPath: actionId
       value: buy_list
       objectReference: {fileID: 0}
+    - target: {fileID: 1660987490972144887, guid: 9d68ebcfbd54db840ae26dde96695830, type: 3}
+      propertyPath: up
+      value: 
+      objectReference: {fileID: 318638932}
+    - target: {fileID: 1660987490972144887, guid: 9d68ebcfbd54db840ae26dde96695830, type: 3}
+      propertyPath: left
+      value: 
+      objectReference: {fileID: 2049074977}
+    - target: {fileID: 1660987490972144887, guid: 9d68ebcfbd54db840ae26dde96695830, type: 3}
+      propertyPath: right
+      value: 
+      objectReference: {fileID: 2049074977}
     - target: {fileID: 2068123353266187031, guid: 9d68ebcfbd54db840ae26dde96695830, type: 3}
       propertyPath: m_Name
       value: BuyButton
@@ -2577,7 +2609,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!4 &1842809698
 Transform:
   m_ObjectHideFlags: 0
@@ -2836,6 +2868,18 @@ PrefabInstance:
       propertyPath: actionId
       value: sell_list
       objectReference: {fileID: 0}
+    - target: {fileID: 1660987490972144887, guid: 9d68ebcfbd54db840ae26dde96695830, type: 3}
+      propertyPath: up
+      value: 
+      objectReference: {fileID: 318638932}
+    - target: {fileID: 1660987490972144887, guid: 9d68ebcfbd54db840ae26dde96695830, type: 3}
+      propertyPath: left
+      value: 
+      objectReference: {fileID: 2121570868}
+    - target: {fileID: 1660987490972144887, guid: 9d68ebcfbd54db840ae26dde96695830, type: 3}
+      propertyPath: right
+      value: 
+      objectReference: {fileID: 2121570868}
     - target: {fileID: 2068123353266187031, guid: 9d68ebcfbd54db840ae26dde96695830, type: 3}
       propertyPath: m_Name
       value: SellButton
@@ -2893,6 +2937,17 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 7942748055158161606, guid: 9d68ebcfbd54db840ae26dde96695830, type: 3}
   m_PrefabInstance: {fileID: 2049074973}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &2049074977 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1660987490972144887, guid: 9d68ebcfbd54db840ae26dde96695830, type: 3}
+  m_PrefabInstance: {fileID: 2049074973}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 496b460d142d1174f90144385025845e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CustomButton
 --- !u!1 &2081808150
 GameObject:
   m_ObjectHideFlags: 0
@@ -3074,6 +3129,17 @@ MeshRenderer:
   m_SortingOrder: 20
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!114 &2121570868 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1660987490972144887, guid: 9d68ebcfbd54db840ae26dde96695830, type: 3}
+  m_PrefabInstance: {fileID: 1111356682}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 496b460d142d1174f90144385025845e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CustomButton
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

@@ -20,6 +20,7 @@ public class ButtonNavigator : MonoBehaviour{
         submitAction = InputSystem.actions.FindAction("Submit");
         submitAction.Enable();
         if(activeOnStart) Activate();
+        Deactivate();
     }
 
     //turns navigation on and selects a button (the given one, or the default)
@@ -30,6 +31,8 @@ public class ButtonNavigator : MonoBehaviour{
         activatedFrame = Time.frameCount; //ignore input this frame (see notes)
         Select(first);
     }
+
+    
 
     //turns navigation off and clears the highlight
     public void Deactivate(){

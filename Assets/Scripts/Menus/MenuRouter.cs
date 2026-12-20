@@ -30,6 +30,17 @@ public class MenuRouter : MonoBehaviour{
         if (!string.IsNullOrEmpty(startScreen)) Push(startScreen, null);
     }
 
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetStatics(){
+        instance = null;
+        handlers.Clear();
+        OpenChanged = null;
+    }
+
+    void OnDestroy(){
+        if (instance == this) instance = null;
+    }
+
     // ---- Called by MenuItem and by input scripts ----
     public static void Do(string id){
         if (id == "back") instance.Pop();
@@ -38,18 +49,6 @@ public class MenuRouter : MonoBehaviour{
         else if (handlers.TryGetValue(id, out var handler)) handler();
         else Debug.LogWarning($"Menu action "+id+" has no handler.");
     }
-    public static void DoAndInit<T>(string id, T data){
-        
-        if (id == "back") instance.Pop();
-        else if (id == "close") instance.CloseAll();
-        else if (id.StartsWith("goto:")){
-            var parts = id.Substring(5).Split(new[]{':'}, 2);
-            instance.Push(parts[0], parts.Length > 1 ? parts[1] : null);
-        }
-        else if (handlers.TryGetValue(id, out var handler)) handler();
-        else Debug.LogWarning($"Menu action "+id+" has no handler.");
-    }
-
     // ---- Called by your own game code ----
     public static void On(string id, Action handler){
         handlers[id] = handler;
@@ -64,6 +63,10 @@ public class MenuRouter : MonoBehaviour{
     void Push(string screenName, string arg){
         if (!screens.TryGetValue(screenName, out var screen)){
             Debug.LogError($"No MenuScreen named '{screenName}'.");
+            return;
+        }
+        if (stack.Count > 0 && stack.Peek() == screen){
+            screen.Open(arg); // re-init with new arg; delete this line to fully ignore
             return;
         }
 
@@ -83,13 +86,17 @@ public class MenuRouter : MonoBehaviour{
 
         stack.Pop().Hide();
         if (stack.Count > 0) stack.Peek().Show();
-        else OpenChanged?.Invoke(false);
+        else{
+            OpenChanged?.Invoke(false);
+            DialogBoxController.Resume();
+        } 
     }
 
     void CloseAll(){
         if (stack.Count == 0) return;
         while (stack.Count > 0) stack.Pop().Hide();
         OpenChanged?.Invoke(false);
+        DialogBoxController.Resume();
     }
 }
 public interface IMenuInit{

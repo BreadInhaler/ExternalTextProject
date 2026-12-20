@@ -24,7 +24,11 @@ public class TextTest : MonoBehaviour{
         //Debug.Log(TextResolver.GetText("dialog.vendor.smith.p1"));
     }
     public void Update(){
+        if(submitAction.WasPressedThisFrame()) {
+            Debug.Log("submit was pressed");
+            DialogBoxController.Next();
+        }
         if(interactAction.WasPressedThisFrame()) LookUpResources.GetItemById("apple").Use();
-        if(!MenuRouter.IsOpen) if(submitAction.WasPressedThisFrame()) DialogBoxController.Next();
+        //if(!MenuRouter.IsOpen) 
     }
 }

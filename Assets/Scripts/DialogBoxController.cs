@@ -41,6 +41,7 @@ public static class DialogBoxController{
         portraitAnimator=portrait.GetComponent<Animator>();
         portraitAnimator.speed=0.5f;
         typewriter.OnStop = ApplyStop;
+        paused = false;
     }
     private static void Play(string baseKey){ //example [menu.play] = Play
         currentBase = baseKey;
@@ -62,6 +63,8 @@ public static class DialogBoxController{
     }
 
     public static void Next(){
+        Debug.Log("choosing: "+choosing);
+        Debug.Log("paused: "+paused);
         if(choosing || paused || Time.frameCount == lastChoiceFrame) return;
         if(!typewriter.IsDone){ typewriter.Skip(); return; }
         FireEvents();            //events run once the player has read the line

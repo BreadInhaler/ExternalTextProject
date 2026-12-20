@@ -42,6 +42,8 @@
     { "key": "dialog.smith.p1", "value": "{speaker:smith}{portrait:black_cat:neutral}Wanna buy something?"},
     { "key": "dialog.smith.c1", "value": "Show me your goods"},
     { "key": "dialog.smith.c1.p1", "value": "Take a look {event:smith_shop}"},
+    { "key": "dialog.smith.c1.p2", "value": "Thanks for the buisness."},
+    { "key": "dialog.smith.c1.p3", "value": "Safe Travels."},
     { "key": "dialog.smith.c2", "value": "What do you do around here?"},
     { "key": "dialog.smith.c2.p1", "value": "Nothing much"},
     { "key": "dialog.smith.c2.p2", "value": "{portrait:black_cat:goofy}What about you? what are you doing here?"},
@@ -62,7 +64,10 @@
     { "key": "item.dagger.description", "value": "A small blade made for close corters combat, its light and its showing its age but still does what it was made to do"},
     { "key": "item.apple.name", "value": "apple"},
     { "key": "item.apple.description", "value": "A red apple, shiny and sweet recoveres"},
-    { "key": "item.apple.smalldescription", "value": "heals [heal] hp"}
+    { "key": "item.apple.smalldescription", "value": "heals [heal] hp"},
+    { "key": "item.cola.name", "value": "cola"},
+    { "key": "item.cola.description", "value": "A can of carbonized drink, its cool to the touch. "},
+    { "key": "item.cola.smalldescription", "value": "heals [heal] hp"}
   ]
   
 }

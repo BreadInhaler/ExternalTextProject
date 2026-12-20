@@ -17,19 +17,22 @@ public class MenuScreen : MonoBehaviour{
     public void Open(string arg){
         gameObject.SetActive(true);   // runs Awake/OnEnable first if needed
         Opened?.Invoke(arg);
+        ResetNav();
+    }
+    public void ResetNav(){
         ButtonNavigator.instance.Activate(GetComponentInChildren<CustomButton>());
-        print(GetComponentInChildren<CustomButton>());
+        print(gameObject.name+" has "+GetComponentsInChildren<CustomButton>().Count()+" buttons");
     }
     public void Show(){
         gameObject.SetActive(true);
         // If your navigation script has a "select this button" method,
         // call it here to focus the first button of this screen.
-        ButtonNavigator.instance.Activate(GetComponentInChildren<CustomButton>());
-        print(GetComponentInChildren<CustomButton>());
+        ResetNav();
     }
 
     public void Hide(){
-        Debug.Log("Hiding " + screenName + "\n" + System.Environment.StackTrace);
+        //Debug.Log("Hiding " + screenName + "\n" + System.Environment.StackTrace);
         gameObject.SetActive(false);
+        ButtonNavigator.instance.Deactivate();
     }
 }
